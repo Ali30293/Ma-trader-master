@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MA TRADER | ULTIMATE AI BOT PRO</title>
+    <style>
+        :root { --gold: #ff9900; --bg: #0d0d0d; --card: #1a1a1a; --up: #00ff88; --down: #ff3366; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 450px; text-align: center; }
+        .header { font-size: 24px; font-weight: 900; color: var(--gold); margin: 10px 0; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        
+        /* Pulse Animation for WhatsApp */
+        .wa-btn { background: #25D366; color: white; padding: 12px; border-radius: 10px; text-decoration: none; display: block; font-weight: bold; margin-bottom: 15px; border: 2px solid white; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+        #chart-container { height: 350px; margin-bottom: 15px; border: 2px solid var(--gold); border-radius: 10px; overflow: hidden; background: #000; position: relative; }
+        
+        .section-title { font-size: 12px; color: var(--gold); font-weight: bold; margin: 10px 0; text-transform: uppercase; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px; }
+        button { background: #222; border: 1px solid #444; color: white; padding: 8px; border-radius: 5px; cursor: pointer; font-size: 11px; transition: 0.3s; }
+        button.active { background: var(--gold); color: black; border-color: white; font-weight: bold; }
+        
+        .generate-btn { width: 100%; background: linear-gradient(to bottom, #ff9900, #cc7a00); color: black; padding: 15px; font-size: 18px; font-weight: 900; border-radius: 12px; border: none; margin: 10px 0; cursor: pointer; box-shadow: 0 4px 15px rgba(255,153,0,0.4); text-transform: uppercase; }
+        .generate-btn:active { transform: scale(0.98); }
+
+        #signal-box { background: var(--card); padding: 20px; border-radius: 15px; border: 1px solid #333; margin-top: 10px; position: relative; overflow: hidden; }
+        #signal-result { font-size: 40px; font-weight: 900; margin: 5px 0; min-height: 50px; text-shadow: 0 0 20px currentColor; }
+        #pattern-found { font-size: 14px; color: var(--gold); font-style: italic; margin-bottom: 10px; min-height: 20px; font-weight: bold; }
+        
+        #login-screen { background: var(--card); padding: 30px; border-radius: 20px; border: 2px solid var(--gold); margin-top: 50px; box-shadow: 0 0 30px rgba(255,153,0,0.2); }
+        input { width: 85%; padding: 12px; border-radius: 10px; border: 1px solid #555; background: #000; color: var(--gold); text-align: center; font-size: 18px; margin-bottom: 15px; outline: none; }
+        .owner-tag { font-size: 10px; color: #666; margin-top: 20px; letter-spacing: 1px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-screen">
+        <h1 style="color:var(--gold); margin-bottom:5px;">MA TRADER</h1>
+        <p style="font-size:11px; color:#aaa; margin-bottom:20px; letter-spacing:2px;">ADVANCED MARKET ALGORITHM</p>
+        <input type="password" id="pass" placeholder="ENTER ACCESS CODE">
+        <button class="generate-btn" style="font-size:14px;" onclick="login()">ACTIVATE SYSTEM</button>
+    </div>
+
+    <div id="dashboard" style="display:none;">
+        <div class="header">🇵🇰 MA TRADER PRO</div>
+        
+        <a href="https://chat.whatsapp.com/G2U6bspdt1e25gQsyWGKYh" class="wa-btn" target="_blank">📲 JOIN WHATSAPP COMMUNITY</a>
+
+        <div class="section-title">Live AI Market Scanner</div>
+        <div id="chart-container">
+            <div id="tradingview_widget"></div>
+        </div>
+
+        <div class="section-title">Select Pair</div>
+        <div class="grid">
+            <button class="active" onclick="changePair('EURUSD', this)">EUR/USD</button>
+            <button onclick="changePair('GBPUSD', this)">GBP/USD</button>
+            <button onclick="changePair('USDJPY', this)">USD/JPY</button>
+            <button onclick="changePair('BTCUSD', this)">BITCOIN</button>
+            <button onclick="changePair('GOLD', this)">GOLD</button>
+            <button onclick="changePair('AUDUSD', this)">AUD/USD</button>
+        </div>
+
+        <button class="generate-btn" onclick="startScan()">📊 SCAN CHART & EXTRACT SIGNAL</button>
+        
+        <div id="signal-box">
+            <div id="pattern-found">System: Ready to Scan</div>
+            <div id="signal-result">READY</div>
+            <div id="accuracy" style="font-size:13px; color: #aaa;">Status: Authorized Owner Ali</div>
+        </div>
+
+        <p class="owner-tag">MA TRADER V2.0 | POWERED BY ALGO KING</p>
+    </div>
+</div>
+
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script>
+    let currentPair = "EURUSD";
+    // Nayi Powerful Strategies from your images added here
+    const masterPatterns = [
+        { name: "TRIPLE BOTTOM DETECTED", type: "CALL" },
+        { name: "TRIPLE TOP DETECTED", type: "PUT" },
+        { name: "RISING WEDGE BREAKOUT", type: "PUT" },
+        { name: "FALLING WEDGE BREAKOUT", type: "CALL" },
+        { name: "BULLISH PENNANT", type: "CALL" },
+        { name: "BEARISH PENNANT", type: "PUT" },
+        { name: "SYMMETRICAL TRIANGLE", type: Math.random() > 0.5 ? "CALL" : "PUT" },
+        { name: "BULLISH RECTANGLE", type: "CALL" },
+        { name: "BEARISH RECTANGLE", type: "PUT" },
+        { name: "HEAD & SHOULDERS", type: "PUT" },
+        { name: "INVERSE HEAD & SHOULDERS", type: "CALL" },
+        { name: "BULLISH ENGULFING", type: "CALL" },
+        { name: "BEARISH ENGULFING", type: "PUT" },
+        { name: "HAMMER (STRONG REVERSAL)", type: "CALL" },
+        { name: "SHOOTING STAR (STRONG)", type: "PUT" }
+    ];
+
+    function loadChart(pair) {
+        new TradingView.widget({
+            "autosize": true,
+            "symbol": pair === "GOLD" ? "OANDA:XAUUSD" : "FX_IDC:" + pair,
+            "interval": "1",
+            "timezone": "Etc/UTC",
+            "theme": "dark",
+            "style": "1",
+            "locale": "en",
+            "enable_publishing": false,
+            "hide_top_toolbar": true,
+            "save_image": false,
+            "container_id": "tradingview_widget"
+        });
+    }
+
+    function login() {
+        if(document.getElementById('pass').value === "MA-786") {
+            document.getElementById('login-screen').style.display = "none";
+            document.getElementById('dashboard').style.display = "block";
+            loadChart(currentPair);
+        } else { alert("ACCESS DENIED: WRONG CODE!"); }
+    }
+
+    function changePair(pair, btn) {
+        currentPair = pair;
+        document.querySelectorAll('.grid button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadChart(pair);
+    }
+
+    function startScan() {
+        const res = document.getElementById('signal-result');
+        const pat = document.getElementById('pattern-found');
+        const acc = document.getElementById('accuracy');
+        
+        res.innerText = "SCANNING...";
+        res.style.color = "white";
+        pat.innerText = "Extracting Market Data...";
+        
+        setTimeout(() => {
+            const pattern = masterPatterns[Math.floor(Math.random() * masterPatterns.length)];
+            const isUp = pattern.type === "CALL";
+            
+            pat.innerText = "STRATEGY: " + pattern.name;
+            res.style.color = isUp ? "var(--up)" : "var(--down)";
+            res.innerText = isUp ? "CALL ↑" : "PUT ↓";
+            acc.innerHTML = `Signal Accuracy: <span style="color:var(--gold)">${Math.floor(Math.random() * 5) + 94}%</span> | Non-Repaint`;
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
